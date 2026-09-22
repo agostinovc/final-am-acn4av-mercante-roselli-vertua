@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Marca: verde campo, tomado de la app web del sistema real -->
+    <color name="verde_marca">#16A34A</color>
+    <color name="verde_oscuro">#15803D</color>
+    <color name="verde_claro">#DCFCE7</color>
+
+    <!-- Acentos por seccion -->
+    <color name="azul_vacunacion">#2563EB</color>
+    <color name="azul_claro">#DBEAFE</color>
+    <color name="naranja_animales">#EA580C</color>
+    <color name="naranja_claro">#FFEDD5</color>
+    <color name="violeta_productividad">#7C3AED</color>
+    <color name="violeta_claro">#EDE9FE</color>
+
+    <!-- Estados -->
+    <color name="rojo_descarte">#DC2626</color>
+    <color name="rojo_claro">#FEE2E2</color>
+    <color name="amarillo_alerta">#CA8A04</color>
+    <color name="amarillo_claro">#FEF9C3</color>
+
+    <!-- Neutros -->
+    <color name="fondo">#F8FAFC</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="texto_primario">#0F172A</color>
+    <color name="texto_secundario">#64748B</color>
+    <color name="texto_terciario">#94A3B8</color>
+    <color name="borde">#E2E8F0</color>
+    <color name="blanco">#FFFFFF</color>
+
+</resources>

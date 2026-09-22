@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Se usa AppCompat y no MaterialComponents a proposito: con el tema
+        Material los Button se inflan como MaterialButton e ignoran el
+        atributo android:background, que es justamente lo que da el color
+        a los botones de esta app.
+    -->
+    <style name="Theme.Ganaderia" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/verde_marca</item>
+        <item name="colorPrimaryDark">@color/verde_oscuro</item>
+        <item name="colorAccent">@color/naranja_animales</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/verde_oscuro</item>
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+
+</resources>

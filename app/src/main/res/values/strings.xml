@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Gestión ganadera</string>
+
+    <!-- Home -->
+    <string name="home_saludo">Hola, Juan</string>
+    <string name="home_campo">El Campito · Rodeo de cría</string>
+    <string name="home_pregunta">¿Qué querés registrar?</string>
+    <string name="home_btn_paricion">Registrar parición</string>
+    <string name="home_btn_vacunacion">Vacunación</string>
+    <string name="home_btn_animales">Animales</string>
+    <string name="home_btn_productividad">Productividad</string>
+    <string name="home_estado_conexion">En línea</string>
+    <string name="home_resumen_titulo">Resumen del rodeo</string>
+    <string name="home_cabezas">Cabezas</string>
+    <string name="home_pariciones">Pariciones del año</string>
+    <string name="home_descarte">A descartar</string>
+
+    <!-- Animales -->
+    <string name="animales_titulo">Animales</string>
+    <string name="animales_buscar">Buscar por caravana o nombre</string>
+    <string name="animales_filtro_todos">Todos</string>
+    <string name="animales_filtro_vientres">Vientres</string>
+    <string name="animales_filtro_terneros">Terneros</string>
+    <string name="animales_filtro_toros">Toros</string>
+    <string name="animales_btn_nuevo">Agregar animal</string>
+    <string name="animales_contador">%1$d animales en el rodeo</string>
+    <string name="animales_toast_agregado">Se agregó %1$s al rodeo</string>
+    <string name="animales_toast_seleccion">%1$s · %2$s</string>
+
+    <!-- Productividad -->
+    <string name="productividad_titulo">Productividad de vientres</string>
+    <string name="productividad_kpi_parcion">Parición</string>
+    <string name="productividad_kpi_vientres">Vientres</string>
+    <string name="productividad_kpi_descarte">A descartar</string>
+    <string name="productividad_seccion_descarte">Candidatas a descarte</string>
+    <string name="productividad_seccion_rodeo">Resto del rodeo</string>
+    <string name="productividad_ayuda_descarte">Vientres que no paren hace más de 18 meses</string>
+    <string name="productividad_btn_marcar">Marcar para descarte</string>
+    <string name="productividad_btn_desmarcar">Quitar del descarte</string>
+    <string name="productividad_toast_marcado">%1$s marcada para descarte</string>
+    <string name="productividad_toast_desmarcado">%1$s vuelve al rodeo</string>
+    <string name="productividad_etiqueta_vacia">Vacía</string>
+    <string name="productividad_etiqueta_prenada">Preñada</string>
+
+    <!-- Comunes -->
+    <string name="formato_porcentaje">%1$d%%</string>
+    <string name="volver">Volver</string>
+    <string name="cd_icono_animal">Ícono de animal</string>
+    <string name="cd_icono_seccion">Ícono de la sección</string>
+
+</resources>
