@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="proximamente">Próximamente</string>
+
+    <string name="categoria_vaca">Vaca</string>
+    <string name="categoria_ternero">Ternero</string>
+    <string name="categoria_toro">Toro</string>
+
+    <string name="animales_detalle">Caravana %1$s · %2$s</string>
+
+    <string name="dialogo_nombre">Nombre</string>
+    <string name="dialogo_caravana">Caravana</string>
+    <string name="dialogo_guardar">Guardar</string>
+    <string name="dialogo_cancelar">Cancelar</string>
+    <string name="dialogo_error_vacio">Completá el nombre y la caravana</string>
+
+    <string name="productividad_detalle_rodeo">Caravana %1$s · Parió hace %2$d meses</string>
+    <string name="productividad_detalle_descarte">Caravana %1$s · Sin parir hace %2$d meses</string>
+</resources>

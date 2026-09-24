@@ -3,8 +3,7 @@
 
     <string name="app_name">Gestión ganadera</string>
 
-    <!-- Home -->
-    <string name="home_saludo">Hola, Juan</string>
+    <string name="home_saludo">Bienvenido</string>
     <string name="home_campo">El Campito · Rodeo de cría</string>
     <string name="home_pregunta">¿Qué querés registrar?</string>
     <string name="home_btn_paricion">Registrar parición</string>
@@ -17,7 +16,6 @@
     <string name="home_pariciones">Pariciones del año</string>
     <string name="home_descarte">A descartar</string>
 
-    <!-- Animales -->
     <string name="animales_titulo">Animales</string>
     <string name="animales_buscar">Buscar por caravana o nombre</string>
     <string name="animales_filtro_todos">Todos</string>
@@ -29,7 +27,6 @@
     <string name="animales_toast_agregado">Se agregó %1$s al rodeo</string>
     <string name="animales_toast_seleccion">%1$s · %2$s</string>
 
-    <!-- Productividad -->
     <string name="productividad_titulo">Productividad de vientres</string>
     <string name="productividad_kpi_parcion">Parición</string>
     <string name="productividad_kpi_vientres">Vientres</string>
@@ -44,7 +41,6 @@
     <string name="productividad_etiqueta_vacia">Vacía</string>
     <string name="productividad_etiqueta_prenada">Preñada</string>
 
-    <!-- Comunes -->
     <string name="formato_porcentaje">%1$d%%</string>
     <string name="volver">Volver</string>
     <string name="cd_icono_animal">Ícono de animal</string>
