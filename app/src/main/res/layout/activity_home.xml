@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pantalla 1: Home
+    Raiz ConstraintLayout. Dentro, LinearLayouts verticales y horizontales
+    para la barra superior, la botonera y la tira de KPIs.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    tools:context=".HomeActivity">
+
+    <!-- ===== Barra superior verde ===== -->
+    <LinearLayout
+        android:id="@+id/barraSuperior"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/verde_marca"
+        android:paddingStart="@dimen/espacio_m"
+        android:paddingEnd="@dimen/espacio_m"
+        android:paddingTop="@dimen/espacio_l"
+        android:paddingBottom="@dimen/espacio_m"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtSaludo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_saludo"
+                android:textColor="@color/blanco"
+                android:textSize="@dimen/texto_titulo"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtCampo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/home_campo"
+                android:textColor="@color/verde_claro"
+                android:textSize="@dimen/texto_secundario" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="@dimen/icono_chico"
+            android:layout_height="@dimen/icono_chico"
+            android:layout_marginEnd="@dimen/espacio_xs"
+            android:src="@drawable/ic_wifi"
+            android:contentDescription="@string/cd_icono_seccion" />
+
+        <TextView
+            android:id="@+id/txtConexion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/home_estado_conexion"
+            android:textColor="@color/blanco"
+            android:textSize="@dimen/texto_secundario" />
+    </LinearLayout>
+
+    <!-- ===== Contenido scrolleable ===== -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/barraSuperior"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/espacio_m">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/espacio_s"
+                android:text="@string/home_pregunta"
+                android:textColor="@color/texto_secundario"
+                android:textSize="@dimen/texto_cuerpo" />
+
+            <!-- Botonera principal. Cada boton es un LinearLayout horizontal
+                 (icono + texto) para poder darle 64dp de alto y un area de
+                 toque comoda para una persona mayor trabajando en la manga. -->
+
+            <LinearLayout
+                android:id="@+id/btnParicion"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alto_boton_principal"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@drawable/bg_boton_verde"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="@dimen/espacio_s">
+
+                <ImageView
+                    android:layout_width="@dimen/icono_boton"
+                    android:layout_height="@dimen/icono_boton"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:src="@drawable/ic_paricion"
+                    android:contentDescription="@string/cd_icono_seccion" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_btn_paricion"
+                    android:textColor="@color/blanco"
+                    android:textSize="@dimen/texto_boton"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnVacunacion"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alto_boton_principal"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@drawable/bg_boton_azul"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="@dimen/espacio_s">
+
+                <ImageView
+                    android:layout_width="@dimen/icono_boton"
+                    android:layout_height="@dimen/icono_boton"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:src="@drawable/ic_vacuna"
+                    android:contentDescription="@string/cd_icono_seccion" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_btn_vacunacion"
+                    android:textColor="@color/blanco"
+                    android:textSize="@dimen/texto_boton"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnAnimales"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alto_boton_principal"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@drawable/bg_boton_naranja"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="@dimen/espacio_s">
+
+                <ImageView
+                    android:layout_width="@dimen/icono_boton"
+                    android:layout_height="@dimen/icono_boton"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:src="@drawable/ic_lista"
+                    android:contentDescription="@string/cd_icono_seccion" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_btn_animales"
+                    android:textColor="@color/blanco"
+                    android:textSize="@dimen/texto_boton"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnProductividad"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/alto_boton_principal"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:background="@drawable/bg_boton_violeta"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="@dimen/espacio_l">
+
+                <ImageView
+                    android:layout_width="@dimen/icono_boton"
+                    android:layout_height="@dimen/icono_boton"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:src="@drawable/ic_grafico"
+                    android:contentDescription="@string/cd_icono_seccion" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_btn_productividad"
+                    android:textColor="@color/blanco"
+                    android:textSize="@dimen/texto_boton"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- ===== Tira de resumen ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/espacio_s"
+                android:text="@string/home_resumen_titulo"
+                android:textColor="@color/texto_primario"
+                android:textSize="@dimen/texto_subtitulo"
+                android:textStyle="bold" />
+
+            <!-- LinearLayout horizontal con weights para repartir los 3 KPIs -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="3">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_kpi_verde"
+                    android:padding="@dimen/espacio_m">
+
+                    <TextView
+                        android:id="@+id/txtTotalCabezas"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="52"
+                        android:textColor="@color/verde_oscuro"
+                        android:textSize="@dimen/texto_kpi"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_cabezas"
+                        android:textColor="@color/verde_oscuro"
+                        android:textSize="@dimen/texto_secundario" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/espacio_s"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_kpi_violeta"
+                    android:padding="@dimen/espacio_m">
+
+                    <TextView
+                        android:id="@+id/txtPariciones"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="18"
+                        android:textColor="@color/violeta_productividad"
+                        android:textSize="@dimen/texto_kpi"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_pariciones"
+                        android:textColor="@color/violeta_productividad"
+                        android:textSize="@dimen/texto_secundario" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_kpi_rojo"
+                    android:padding="@dimen/espacio_m">
+
+                    <TextView
+                        android:id="@+id/txtDescarte"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="3"
+                        android:textColor="@color/rojo_descarte"
+                        android:textSize="@dimen/texto_kpi"
+                        android:textStyle="bold"
+                        tools:ignore="HardcodedText" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_descarte"
+                        android:textColor="@color/rojo_descarte"
+                        android:textSize="@dimen/texto_secundario" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
