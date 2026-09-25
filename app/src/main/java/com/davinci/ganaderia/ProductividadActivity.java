@@ -29,12 +29,12 @@ public class ProductividadActivity extends AppCompatActivity {
 
     private RodeoMock rodeo;
 
-    private TextView kpiParicion;
-    private TextView kpiVientres;
-    private TextView kpiDescarte;
+    private TextView tvKpiParicion;
+    private TextView tvKpiVientres;
+    private TextView tvKpiDescarte;
 
-    private LinearLayout contenedorDescarte;
-    private LinearLayout contenedorRodeo;
+    private LinearLayout llDescarte;
+    private LinearLayout llRodeo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,12 +43,12 @@ public class ProductividadActivity extends AppCompatActivity {
 
         rodeo = RodeoMock.getInstancia();
 
-        kpiParicion = findViewById(R.id.kpiParicion);
-        kpiVientres = findViewById(R.id.kpiVientres);
-        kpiDescarte = findViewById(R.id.kpiDescarte);
+        tvKpiParicion = findViewById(R.id.tvKpiParicion);
+        tvKpiVientres = findViewById(R.id.tvKpiVientres);
+        tvKpiDescarte = findViewById(R.id.tvKpiDescarte);
 
-        contenedorDescarte = findViewById(R.id.contenedorDescarte);
-        contenedorRodeo = findViewById(R.id.contenedorRodeo);
+        llDescarte = findViewById(R.id.llDescarte);
+        llRodeo = findViewById(R.id.llRodeo);
 
         ImageView btnVolver = findViewById(R.id.btnVolver);
         btnVolver.setOnClickListener(new View.OnClickListener() {
@@ -65,74 +65,73 @@ public class ProductividadActivity extends AppCompatActivity {
     private void dibujarPantalla() {
         actualizarIndicadores();
 
-        contenedorDescarte.removeAllViews();
-        contenedorRodeo.removeAllViews();
+        llDescarte.removeAllViews();
+        llRodeo.removeAllViews();
 
         LayoutInflater inflater = LayoutInflater.from(this);
 
         List<Animal> candidatas = rodeo.getCandidatasDescarte();
         if (candidatas.isEmpty()) {
-            contenedorDescarte.addView(crearMensajeVacio(
+            llDescarte.addView(crearMensajeVacio(
                     "Ningún vientre supera los 18 meses sin parir"));
         } else {
             for (Animal a : candidatas) {
-                View card = inflater.inflate(R.layout.item_vientre, contenedorDescarte, false);
+                View card = inflater.inflate(R.layout.item_vientre, llDescarte, false);
                 completarCard(card, a, true);
-                contenedorDescarte.addView(card);
+                llDescarte.addView(card);
             }
         }
 
         for (Animal a : rodeo.getVientresSanos()) {
-            View card = inflater.inflate(R.layout.item_vientre, contenedorRodeo, false);
+            View card = inflater.inflate(R.layout.item_vientre, llRodeo, false);
             completarCard(card, a, false);
-            contenedorRodeo.addView(card);
+            llRodeo.addView(card);
         }
     }
 
     private void actualizarIndicadores() {
-        kpiParicion.setText(getString(R.string.formato_porcentaje, rodeo.getPorcentajeParicion()));
-        kpiVientres.setText(String.valueOf(rodeo.getVientres().size()));
-        kpiDescarte.setText(String.valueOf(rodeo.getCandidatasDescarte().size()));
+        tvKpiParicion.setText(getString(R.string.formato_porcentaje, rodeo.getPorcentajeParicion()));
+        tvKpiVientres.setText(String.valueOf(rodeo.getVientres().size()));
+        tvKpiDescarte.setText(String.valueOf(rodeo.getCandidatasDescarte().size()));
     }
 
     private void completarCard(View card, final Animal animal, boolean esCandidata) {
-        TextView txtCaravana = card.findViewById(R.id.txtCaravana);
-        TextView txtSinParir = card.findViewById(R.id.txtSinParir);
-        TextView txtDatos = card.findViewById(R.id.txtDatos);
-        TextView badge = card.findViewById(R.id.badgeEstado);
-        Button btnDescarte = card.findViewById(R.id.btnDescarte);
+        TextView tvNombre = card.findViewById(R.id.tvNombreVientre);
+        TextView tvDetalle = card.findViewById(R.id.tvDetalleVientre);
+        TextView tvEstado = card.findViewById(R.id.tvEstadoVientre);
+        Button btnMarcar = card.findViewById(R.id.btnMarcarDescarte);
 
-        txtCaravana.setText(animal.getTitulo());
-        txtSinParir.setText(animal.getTextoSinParir());
-        txtDatos.setText(animal.getTextoHistorial());
+        tvNombre.setText(animal.getTitulo());
+
+        // El layout tiene una sola linea de detalle, asi que se combina el
+        // tiempo sin parir con el historial del vientre.
+        tvDetalle.setText(animal.getTextoSinParir() + " · " + animal.getTextoHistorial());
 
         if (esCandidata) {
-            card.setBackgroundResource(R.drawable.bg_card_descarte);
-            txtSinParir.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
+            tvDetalle.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
         } else {
-            card.setBackgroundResource(R.drawable.bg_card);
-            txtSinParir.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario));
+            tvDetalle.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario));
         }
 
         if (animal.isPrenada()) {
-            badge.setText(R.string.productividad_etiqueta_prenada);
-            badge.setBackgroundResource(R.drawable.bg_badge_verde);
-            badge.setTextColor(ContextCompat.getColor(this, R.color.verde_oscuro));
+            tvEstado.setText(R.string.productividad_etiqueta_prenada);
+            tvEstado.setBackgroundResource(R.drawable.bg_badge_verde);
+            tvEstado.setTextColor(ContextCompat.getColor(this, R.color.verde_oscuro));
         } else {
-            badge.setText(R.string.productividad_etiqueta_vacia);
-            badge.setBackgroundResource(R.drawable.bg_badge_rojo);
-            badge.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
+            tvEstado.setText(R.string.productividad_etiqueta_vacia);
+            tvEstado.setBackgroundResource(R.drawable.bg_badge_rojo);
+            tvEstado.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
         }
 
         if (animal.isMarcadaDescarte()) {
-            btnDescarte.setText(R.string.productividad_btn_desmarcar);
-            btnDescarte.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario));
+            btnMarcar.setText(R.string.productividad_btn_desmarcar);
+            btnMarcar.setTextColor(ContextCompat.getColor(this, R.color.texto_secundario));
         } else {
-            btnDescarte.setText(R.string.productividad_btn_marcar);
-            btnDescarte.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
+            btnMarcar.setText(R.string.productividad_btn_marcar);
+            btnMarcar.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
         }
 
-        btnDescarte.setOnClickListener(new View.OnClickListener() {
+        btnMarcar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 boolean marcadaAhora = !animal.isMarcadaDescarte();

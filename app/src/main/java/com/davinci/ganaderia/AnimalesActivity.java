@@ -5,10 +5,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -33,9 +30,9 @@ public class AnimalesActivity extends AppCompatActivity {
 
     private RodeoMock rodeo;
 
-    private LinearLayout contenedorAnimales;
-    private EditText inputBuscar;
-    private TextView txtContador;
+    private LinearLayout llAnimales;
+    private EditText etBuscar;
+    private TextView tvContador;
 
     private TextView chipTodos;
     private TextView chipVientres;
@@ -51,9 +48,9 @@ public class AnimalesActivity extends AppCompatActivity {
 
         rodeo = RodeoMock.getInstancia();
 
-        contenedorAnimales = findViewById(R.id.contenedorAnimales);
-        inputBuscar = findViewById(R.id.inputBuscar);
-        txtContador = findViewById(R.id.txtContador);
+        llAnimales = findViewById(R.id.llAnimales);
+        etBuscar = findViewById(R.id.etBuscar);
+        tvContador = findViewById(R.id.tvContador);
 
         chipTodos = findViewById(R.id.chipTodos);
         chipVientres = findViewById(R.id.chipVientres);
@@ -69,7 +66,7 @@ public class AnimalesActivity extends AppCompatActivity {
     }
 
     private void configurarVolver() {
-        ImageView btnVolver = findViewById(R.id.btnVolver);
+        View btnVolver = findViewById(R.id.btnVolver);
         btnVolver.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -80,7 +77,7 @@ public class AnimalesActivity extends AppCompatActivity {
 
     /** La lista se refiltra con cada tecla, sin boton de buscar. */
     private void configurarBuscador() {
-        inputBuscar.addTextChangedListener(new TextWatcher() {
+        etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
@@ -131,7 +128,7 @@ public class AnimalesActivity extends AppCompatActivity {
     }
 
     private void configurarBotonAgregar() {
-        Button btnAgregar = findViewById(R.id.btnAgregar);
+        View btnAgregar = findViewById(R.id.btnAgregarAnimal);
         btnAgregar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -143,7 +140,7 @@ public class AnimalesActivity extends AppCompatActivity {
                     filtroActivo = "todos";
                     pintarChips();
                 }
-                inputBuscar.setText("");
+                etBuscar.setText("");
 
                 dibujarLista();
 
@@ -159,46 +156,46 @@ public class AnimalesActivity extends AppCompatActivity {
      * card por cada animal que pase los filtros activos.
      */
     private void dibujarLista() {
-        contenedorAnimales.removeAllViews();
+        llAnimales.removeAllViews();
 
-        String texto = inputBuscar.getText().toString();
+        String texto = etBuscar.getText().toString();
         List<Animal> visibles = rodeo.filtrar(texto, filtroActivo);
 
-        txtContador.setText(getString(R.string.animales_contador, visibles.size()));
+        tvContador.setText(getString(R.string.animales_contador, visibles.size()));
 
         LayoutInflater inflater = LayoutInflater.from(this);
         for (Animal animal : visibles) {
-            View card = inflater.inflate(R.layout.item_animal, contenedorAnimales, false);
+            View card = inflater.inflate(R.layout.item_animal, llAnimales, false);
             completarCard(card, animal);
-            contenedorAnimales.addView(card);
+            llAnimales.addView(card);
         }
     }
 
     /** Llena una card inflada con los datos de un animal. */
     private void completarCard(View card, final Animal animal) {
-        TextView txtCaravana = card.findViewById(R.id.txtCaravana);
-        TextView txtDetalle = card.findViewById(R.id.txtDetalle);
-        TextView badge = card.findViewById(R.id.badgeEstado);
-        FrameLayout avatar = card.findViewById(R.id.contenedorAvatar);
+        TextView tvNombre = card.findViewById(R.id.tvNombreAnimal);
+        TextView tvDetalle = card.findViewById(R.id.tvDetalleAnimal);
+        TextView tvEstado = card.findViewById(R.id.tvEstadoAnimal);
+        View imgAvatar = card.findViewById(R.id.imgAvatarAnimal);
 
-        txtCaravana.setText(animal.getTitulo());
-        txtDetalle.setText(animal.getDetalle());
+        tvNombre.setText(animal.getTitulo());
+        tvDetalle.setText(animal.getDetalle());
 
-        avatar.setBackgroundResource(colorAvatarSegunCategoria(animal));
+        imgAvatar.setBackgroundResource(colorAvatarSegunCategoria(animal));
 
-        // El badge solo aparece cuando hay algo que avisar
+        // El estado solo aparece cuando hay algo que avisar
         if (animal.isMarcadaDescarte() || animal.superaUmbralDescarte()) {
-            badge.setVisibility(View.VISIBLE);
-            badge.setText(R.string.home_descarte);
-            badge.setBackgroundResource(R.drawable.bg_badge_rojo);
-            badge.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
+            tvEstado.setVisibility(View.VISIBLE);
+            tvEstado.setText(R.string.home_descarte);
+            tvEstado.setBackgroundResource(R.drawable.bg_badge_rojo);
+            tvEstado.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
         } else if (animal.isPrenada()) {
-            badge.setVisibility(View.VISIBLE);
-            badge.setText(R.string.productividad_etiqueta_prenada);
-            badge.setBackgroundResource(R.drawable.bg_badge_verde);
-            badge.setTextColor(ContextCompat.getColor(this, R.color.verde_oscuro));
+            tvEstado.setVisibility(View.VISIBLE);
+            tvEstado.setText(R.string.productividad_etiqueta_prenada);
+            tvEstado.setBackgroundResource(R.drawable.bg_badge_verde);
+            tvEstado.setTextColor(ContextCompat.getColor(this, R.color.verde_oscuro));
         } else {
-            badge.setVisibility(View.GONE);
+            tvEstado.setVisibility(View.GONE);
         }
 
         card.setOnClickListener(new View.OnClickListener() {
