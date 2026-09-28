@@ -2,7 +2,7 @@
 
 **Materia:** Aplicaciones móviles
 **Profesor:** Sergio Medina
-**Integrantes:** [Apellido 1], [Apellido 2]
+**Integrantes:** Vertua, Roselli, Mercante.
 **Aplicación:** Gestión ganadera
 
 ---
