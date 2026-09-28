@@ -3,7 +3,7 @@
 App de gestión de un rodeo de cría bovina. Maqueta funcional de tres pantallas, sin base de datos: los datos viven en memoria.
 
 **Materia:** Aplicaciones móviles · Prof. Sergio Medina
-**Integrantes:** [Apellido 1], [Apellido 2]
+**Integrantes:** Vertua, Roselli, Mercante.
 
 ## Cómo correrlo
 
