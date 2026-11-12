@@ -3,9 +3,8 @@ package com.davinci.ganaderia.model;
 /**
  * Representa un animal del rodeo.
  *
- * Los datos son un mock en memoria: este parcial no usa base de datos.
  * La estructura refleja el modelo real del sistema de gestion ganadera
- * (caravana, categoria derivada de edad y sexo, trazabilidad de partos).
+ * (caravana, categoria derivada de edad y sexo, trazabilidad de partos e imagen).
  */
 public class Animal {
 
@@ -17,11 +16,15 @@ public class Animal {
     public static final String CAT_VACA = "Vaca";
     public static final String CAT_TORO = "Toro";
 
+    private static final String FOTO_DEFAULT =
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Cow_female_black_white.jpg?width=600";
+
     private final String caravana;
     private final String nombre;
     private final String categoria;
     private final String raza;
     private final int edadAnios;
+    private final String fotoUrl;
 
     // Solo aplica a vientres
     private final int mesesSinParir;   // -1 = nunca pario
@@ -33,7 +36,8 @@ public class Animal {
 
     public Animal(String caravana, String nombre, String categoria, String raza,
                   int edadAnios, int mesesSinParir, int criasTotales,
-                  String ultimoParto, boolean prenada, boolean marcadaDescarte) {
+                  String ultimoParto, boolean prenada, boolean marcadaDescarte,
+                  String fotoUrl) {
         this.caravana = caravana;
         this.nombre = nombre;
         this.categoria = categoria;
@@ -44,11 +48,26 @@ public class Animal {
         this.ultimoParto = ultimoParto;
         this.prenada = prenada;
         this.marcadaDescarte = marcadaDescarte;
+        this.fotoUrl = (fotoUrl == null || fotoUrl.isEmpty()) ? FOTO_DEFAULT : fotoUrl;
     }
 
-    /** Constructor corto para animales que no son vientres. */
+    /** Constructor completo sin URL explicita (compatibilidad). */
+    public Animal(String caravana, String nombre, String categoria, String raza,
+                  int edadAnios, int mesesSinParir, int criasTotales,
+                  String ultimoParto, boolean prenada, boolean marcadaDescarte) {
+        this(caravana, nombre, categoria, raza, edadAnios, mesesSinParir,
+                criasTotales, ultimoParto, prenada, marcadaDescarte, FOTO_DEFAULT);
+    }
+
+    /** Constructor corto con foto para animales que no son vientres. */
+    public Animal(String caravana, String nombre, String categoria, String raza,
+                  int edadAnios, String fotoUrl) {
+        this(caravana, nombre, categoria, raza, edadAnios, -1, 0, null, false, false, fotoUrl);
+    }
+
+    /** Constructor corto sin URL explicita (compatibilidad). */
     public Animal(String caravana, String nombre, String categoria, String raza, int edadAnios) {
-        this(caravana, nombre, categoria, raza, edadAnios, -1, 0, null, false, false);
+        this(caravana, nombre, categoria, raza, edadAnios, -1, 0, null, false, false, FOTO_DEFAULT);
     }
 
     public String getCaravana() { return caravana; }
@@ -56,6 +75,7 @@ public class Animal {
     public String getCategoria() { return categoria; }
     public String getRaza() { return raza; }
     public int getEdadAnios() { return edadAnios; }
+    public String getFotoUrl() { return fotoUrl; }
     public int getMesesSinParir() { return mesesSinParir; }
     public int getCriasTotales() { return criasTotales; }
     public String getUltimoParto() { return ultimoParto; }

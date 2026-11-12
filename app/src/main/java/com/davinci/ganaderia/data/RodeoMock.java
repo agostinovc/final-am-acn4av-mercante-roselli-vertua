@@ -7,12 +7,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Datos de prueba en memoria.
- *
- * Este parcial no usa base de datos: el rodeo vive en un singleton para que
- * las tres pantallas compartan el mismo estado mientras la app esta abierta.
- * Los datos imitan un rodeo de cria real de unas 50 cabezas: mayoria de
- * vientres, un toro, terneros del año y algunos novillitos para venta.
+ * Datos de prueba en memoria con imagenes reales por raza y categoria.
  */
 public class RodeoMock {
 
@@ -21,7 +16,6 @@ public class RodeoMock {
     private final List<Animal> animales = new ArrayList<>();
     private final Random random = new Random();
 
-    // Nombres y razas para generar animales nuevos con contenido realista
     private final String[] nombresPosibles = {
             "La Overa", "La Tostada", "La Rubia", "La Parda", "La Cebruna",
             "La Tapada", "La Gateada", "La Barcina", "La Yaguané", "La Rosilla"
@@ -29,6 +23,24 @@ public class RodeoMock {
     private final String[] razasPosibles = {
             "Aberdeen Angus", "Hereford", "Braford", "Brangus"
     };
+
+    private static final String URL_HEREFORD_MARRON =
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Hereford_bull_large.jpg?width=600";
+    private static final String URL_VACA_OVERA =
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Cow_female_black_white.jpg?width=600";
+    private static final String URL_ANGUS_NEGRO =
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Angus_cattle_7.jpg?width=600";
+    private static final String URL_TERNERO_CHICO =
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Brown_calf_lying_in_the_countryside_of_Don_Det_Laos.jpg?width=600";
+
+    // Asignacion por raza y categoria del rodeo
+    private static final String URL_TORO_ANGUS = URL_ANGUS_NEGRO;
+    private static final String URL_VACA_ANGUS = URL_ANGUS_NEGRO;
+    private static final String URL_VACA_HEREFORD = URL_HEREFORD_MARRON;
+    private static final String URL_VACA_BRAFORD = URL_VACA_OVERA;
+    private static final String URL_VACA_BRANGUS = URL_ANGUS_NEGRO;
+    private static final String URL_TERNERO = URL_TERNERO_CHICO;
+    private static final String URL_NOVILLITO = URL_HEREFORD_MARRON;
 
     private RodeoMock() {
         cargarRodeoInicial();
@@ -43,42 +55,48 @@ public class RodeoMock {
 
     private void cargarRodeoInicial() {
         // --- Toro de servicio ---
-        animales.add(new Animal("T-01", "El Morocho", Animal.CAT_TORO, "Aberdeen Angus", 4));
+        animales.add(new Animal("T-01", "El Morocho", Animal.CAT_TORO, "Aberdeen Angus",
+                4, URL_TORO_ANGUS));
 
         // --- Vientres productivos ---
         animales.add(new Animal("0142", "La Rosa", Animal.CAT_VACA, "Aberdeen Angus",
-                6, 3, 5, "mar 2026", true, false));
+                6, 3, 5, "mar 2026", true, false, URL_VACA_ANGUS));
         animales.add(new Animal("0098", "La Manchada", Animal.CAT_VACA, "Hereford",
-                5, 5, 4, "ene 2026", true, false));
+                5, 5, 4, "ene 2026", true, false, URL_VACA_HEREFORD));
         animales.add(new Animal("0156", "La Colorada", Animal.CAT_VACA, "Aberdeen Angus",
-                7, 4, 6, "feb 2026", true, false));
+                7, 4, 6, "feb 2026", true, false, URL_VACA_ANGUS));
         animales.add(new Animal("0177", "La Blanca", Animal.CAT_VACA, "Braford",
-                4, 6, 3, "dic 2025", true, false));
+                4, 6, 3, "dic 2025", true, false, URL_VACA_BRAFORD));
         animales.add(new Animal("0183", "La Pintada", Animal.CAT_VACA, "Hereford",
-                5, 8, 4, "oct 2025", false, false));
+                5, 8, 4, "oct 2025", false, false, URL_VACA_HEREFORD));
         animales.add(new Animal("0201", "La Oscura", Animal.CAT_VACA, "Brangus",
-                6, 11, 5, "jul 2025", false, false));
+                6, 11, 5, "jul 2025", false, false, URL_VACA_BRANGUS));
 
         // --- Vientres candidatos a descarte (mas de 18 meses sin parir) ---
         animales.add(new Animal("0089", "La Negra", Animal.CAT_VACA, "Hereford",
-                8, 28, 4, "feb 2024", false, true));
+                8, 28, 4, "feb 2024", false, true, URL_VACA_HEREFORD));
         animales.add(new Animal("0134", null, Animal.CAT_VACA, "Aberdeen Angus",
-                6, 24, 3, "jun 2024", false, true));
+                6, 24, 3, "jun 2024", false, true, URL_VACA_ANGUS));
         animales.add(new Animal("0067", "La Pampita", Animal.CAT_VACA, "Braford",
-                10, 22, 7, "ago 2024", false, true));
+                10, 22, 7, "ago 2024", false, true, URL_VACA_BRAFORD));
 
         // --- Vaquillona de reposicion ---
         animales.add(new Animal("0210", null, Animal.CAT_VAQUILLONA, "Aberdeen Angus",
-                2, -1, 0, null, false, false));
+                2, -1, 0, null, false, false, URL_VACA_ANGUS));
 
         // --- Terneros del año ---
-        animales.add(new Animal("0231", null, Animal.CAT_TERNERA, "Aberdeen Angus", 1));
-        animales.add(new Animal("0232", null, Animal.CAT_TERNERO, "Hereford", 1));
-        animales.add(new Animal("0233", null, Animal.CAT_TERNERA, "Braford", 1));
+        animales.add(new Animal("0231", null, Animal.CAT_TERNERA, "Aberdeen Angus",
+                1, URL_TERNERO));
+        animales.add(new Animal("0232", null, Animal.CAT_TERNERO, "Hereford",
+                1, URL_TERNERO));
+        animales.add(new Animal("0233", null, Animal.CAT_TERNERA, "Braford",
+                1, URL_TERNERO));
 
         // --- Novillitos para invernada ---
-        animales.add(new Animal("0215", null, Animal.CAT_NOVILLITO, "Aberdeen Angus", 2));
-        animales.add(new Animal("0216", null, Animal.CAT_NOVILLITO, "Hereford", 2));
+        animales.add(new Animal("0215", null, Animal.CAT_NOVILLITO, "Aberdeen Angus",
+                2, URL_NOVILLITO));
+        animales.add(new Animal("0216", null, Animal.CAT_NOVILLITO, "Hereford",
+                2, URL_NOVILLITO));
     }
 
     public List<Animal> getTodos() {
@@ -118,7 +136,6 @@ public class RodeoMock {
 
     /**
      * Filtra el listado por texto libre y por categoria.
-     * Imita el filtro que hace el backend del sistema real.
      */
     public List<Animal> filtrar(String texto, String filtroCategoria) {
         List<Animal> resultado = new ArrayList<>();
@@ -152,9 +169,7 @@ public class RodeoMock {
     }
 
     /**
-     * Da de alta un animal nuevo con datos verosimiles.
-     * Lo usa el boton "Agregar animal" del listado para demostrar el
-     * comportamiento dinamico de la pantalla.
+     * Da de alta un animal nuevo con datos verosimiles y foto real.
      */
     public Animal agregarAnimalNuevo() {
         int numero = 240 + animales.size();
@@ -163,13 +178,12 @@ public class RodeoMock {
         String categoria = hembra ? Animal.CAT_TERNERA : Animal.CAT_TERNERO;
         String raza = razasPosibles[random.nextInt(razasPosibles.length)];
 
-        // Las terneras a veces llevan nombre, los machos no
         String nombre = null;
         if (hembra && random.nextBoolean()) {
             nombre = nombresPosibles[random.nextInt(nombresPosibles.length)];
         }
 
-        Animal nuevo = new Animal(caravana, nombre, categoria, raza, 1);
+        Animal nuevo = new Animal(caravana, nombre, categoria, raza, 1, URL_TERNERO);
         animales.add(nuevo);
         return nuevo;
     }
@@ -180,8 +194,7 @@ public class RodeoMock {
 
     /**
      * Porcentaje de pariciones del ultimo año: vientres que parieron en los
-     * ultimos 12 meses sobre el total de vientres. Es el indicador principal
-     * de eficiencia de un rodeo de cria.
+     * ultimos 12 meses sobre el total de vientres.
      */
     public int getPorcentajeParicion() {
         List<Animal> vientres = getVientres();
