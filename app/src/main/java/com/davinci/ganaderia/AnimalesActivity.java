@@ -9,6 +9,10 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ImageView;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.model.GlideUrl;
+import com.bumptech.glide.load.model.LazyHeaders;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -176,12 +180,26 @@ public class AnimalesActivity extends AppCompatActivity {
         TextView tvNombre = card.findViewById(R.id.tvNombreAnimal);
         TextView tvDetalle = card.findViewById(R.id.tvDetalleAnimal);
         TextView tvEstado = card.findViewById(R.id.tvEstadoAnimal);
-        View imgAvatar = card.findViewById(R.id.imgAvatarAnimal);
+        ImageView imgAvatar = card.findViewById(R.id.imgAvatarAnimal);
 
         tvNombre.setText(animal.getTitulo());
         tvDetalle.setText(animal.getDetalle());
 
         imgAvatar.setBackgroundResource(colorAvatarSegunCategoria(animal));
+
+        GlideUrl glideUrl = new GlideUrl(
+                animal.getFotoUrl(),
+                new LazyHeaders.Builder()
+                        .addHeader("User-Agent", "GanaderiaApp/1.0 (Android)")
+                        .build()
+        );
+
+        Glide.with(this)
+                .load(glideUrl)
+                .circleCrop()
+                .placeholder(R.drawable.ic_animal)
+                .error(R.drawable.ic_animal)
+                .into(imgAvatar);
 
         // El estado solo aparece cuando hay algo que avisar
         if (animal.isMarcadaDescarte() || animal.superaUmbralDescarte()) {
