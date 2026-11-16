@@ -46,4 +46,32 @@
     <string name="cd_icono_animal">Ícono de animal</string>
     <string name="cd_icono_seccion">Ícono de la sección</string>
 
+    <!-- Ficha del animal -->
+    <string name="detalle_titulo">Ficha del animal</string>
+    <string name="detalle_formato_titulo">%1$s · %2$s</string>
+    <string name="detalle_formato_subtitulo">%1$s · %2$s</string>
+    <string name="detalle_seccion_datos">Datos generales</string>
+    <string name="detalle_seccion_reproductivos">Datos reproductivos</string>
+    <string name="detalle_categoria">Categoría</string>
+    <string name="detalle_edad">Edad</string>
+    <string name="detalle_raza">Raza</string>
+    <string name="detalle_estado">Estado</string>
+    <string name="detalle_estado_activo">En el rodeo</string>
+    <string name="detalle_estado_descarte">A descartar</string>
+    <string name="detalle_sin_parir">Sin parir hace %1$d meses</string>
+    <string name="detalle_sin_partos">Sin partos registrados</string>
+    <string name="detalle_ultimo_parto">Último parto: %1$s</string>
+    <string name="detalle_aviso_descarte">Este vientre superó los 18 meses sin parir</string>
+    <string name="detalle_btn_volver">Volver al listado</string>
+
+    <plurals name="anios">
+        <item quantity="one">%1$d año</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+
+    <plurals name="crias">
+        <item quantity="one">%1$d cría registrada</item>
+        <item quantity="other">%1$d crías registradas</item>
+    </plurals>
+
 </resources>

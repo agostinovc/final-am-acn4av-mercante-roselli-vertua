@@ -31,6 +31,10 @@
             android:exported="false"
             android:parentActivityName=".HomeActivity" />
 
+        <activity
+            android:name=".AnimalDetalleActivity"
+            android:exported="false"
+            android:parentActivityName=".AnimalesActivity" />
     </application>
 
 </manifest>

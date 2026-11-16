@@ -1,5 +1,6 @@
 package com.davinci.ganaderia;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -130,6 +131,16 @@ public class ProductividadActivity extends AppCompatActivity {
             btnMarcar.setText(R.string.productividad_btn_marcar);
             btnMarcar.setTextColor(ContextCompat.getColor(this, R.color.rojo_descarte));
         }
+
+        // Tocar la card (fuera del boton) abre la ficha del animal.
+        // Los datos viajan en el Intent como extras, igual que desde el listado.
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(AnimalDetalleActivity.crearIntent(
+                        ProductividadActivity.this, animal));
+            }
+        });
 
         btnMarcar.setOnClickListener(new View.OnClickListener() {
             @Override

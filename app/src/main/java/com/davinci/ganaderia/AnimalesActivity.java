@@ -216,15 +216,8 @@ public class AnimalesActivity extends AppCompatActivity {
             tvEstado.setVisibility(View.GONE);
         }
 
-        card.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(AnimalesActivity.this,
-                        getString(R.string.animales_toast_seleccion,
-                                animal.getTitulo(), animal.getDetalle()),
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
+        card.setOnClickListener(v -> startActivity(
+                AnimalDetalleActivity.crearIntent(this, animal)));
     }
 
     /** Cada categoria tiene su color de avatar para leer la lista de un vistazo. */
