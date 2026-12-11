@@ -304,6 +304,20 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <Button
+                android:id="@+id/btnCerrarSesion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/espacio_l"
+                android:background="@drawable/bg_kpi_rojo"
+                android:minHeight="48dp"
+                android:text="@string/auth_btn_cerrar_sesion"
+                android:textAllCaps="false"
+                android:textColor="@color/rojo_descarte"
+                android:textSize="@dimen/texto_cuerpo"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
+
         </LinearLayout>
     </ScrollView>
 
