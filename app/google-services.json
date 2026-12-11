@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "606823324049",
+    "project_id": "ganaderiaapp-33ebc",
+    "storage_bucket": "ganaderiaapp-33ebc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:606823324049:android:521a39f621adc1029ea230",
+        "android_client_info": {
+          "package_name": "com.davinci.ganaderia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBr-2tCi3TMHPydRRPi8Rvasz_38wv8ITo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
