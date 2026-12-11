@@ -74,4 +74,19 @@
         <item quantity="other">%1$d crías registradas</item>
     </plurals>
 
+    <!-- Login y Registro (Firebase Auth) -->
+    <string name="auth_subtitulo">Gestión de rodeo bovino</string>
+    <string name="auth_titulo_login">Iniciar sesión</string>
+    <string name="auth_titulo_registro">Crear cuenta</string>
+    <string name="auth_hint_email">Correo electrónico</string>
+    <string name="auth_hint_password">Contraseña (mín. 6 caracteres)</string>
+    <string name="auth_hint_nombre">Tu nombre</string>
+    <string name="auth_hint_campo">Nombre del establecimiento / campo</string>
+    <string name="auth_btn_ingresar">Ingresar</string>
+    <string name="auth_btn_registrar">Registrarme</string>
+    <string name="auth_ir_registro">¿No tenés cuenta? Registrate acá</string>
+    <string name="auth_ir_login">¿Ya tenés cuenta? Iniciá sesión</string>
+    <string name="auth_btn_cerrar_sesion">Cerrar sesión</string>
+    <string name="auth_saludo_formato">Hola, %1$s</string>
+
 </resources>
