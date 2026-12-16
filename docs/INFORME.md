@@ -1,8 +1,8 @@
-# Informe — Parcial 2
+# Informe — Final
 
 **Materia:** Aplicaciones móviles
 **Profesor:** Sergio Medina
-**Integrantes:** Mercante, Roselli, Vertua
+**Integrantes:** COMPLETAR (los dos apellidos, en orden alfabético)
 **Aplicación:** Gestión ganadera
 
 ---
@@ -15,22 +15,53 @@ El problema concreto que resuelve es este: en un rodeo de cría, cada vaca deber
 
 El usuario principal es un productor de unos sesenta y cinco años con poca experiencia en el uso del celular, que carga los datos parado en la manga del corral, muchas veces con sol fuerte y sin buena señal. Esa condición es la que manda sobre todas las decisiones de interfaz que se explican más abajo.
 
+Cada productor entra con su propia cuenta y ve solamente su rodeo: los animales y el perfil se guardan en la nube, de modo que no se pierden al cerrar la aplicación y pueden consultarse desde otro teléfono.
+
 ## 2. Pantallas incluidas en la entrega
 
-De todas las pantallas que tiene el sistema, esta entrega implementa cuatro:
+De todas las pantallas que tiene el sistema, esta entrega implementa seis:
 
-1. **Inicio** — punto de entrada y resumen del estado del rodeo.
-2. **Animales** — listado completo con búsqueda, filtros y alta de animales.
-3. **Productividad de vientres** — el análisis que identifica las vacas candidatas a descarte.
-4. **Ficha del animal** — el detalle de un animal, al que se llega tocando una tarjeta.
+1. **Inicio de sesión** — punto de entrada de la aplicación.
+2. **Registro** — alta de una cuenta nueva y de su perfil.
+3. **Inicio** — resumen del estado del rodeo y acceso a las secciones.
+4. **Animales** — listado completo con búsqueda, filtros y alta de animales.
+5. **Productividad de vientres** — el análisis que identifica las vacas candidatas a descarte.
+6. **Ficha del animal** — el detalle de un animal, al que se llega tocando una tarjeta.
 
-Esta entrega parte de la aplicación del Parcial 1 y le suma la ficha del animal, el paso de datos entre pantallas con Intent extras y las fotos reales descargadas desde una URL (ver la sección 10).
+Esta entrega parte de la aplicación de los parciales anteriores y le suma, para el final, el acceso con cuenta (Firebase Authentication) y el guardado del perfil y del rodeo en la nube (Cloud Firestore). Los cambios se detallan en la sección 12.
 
 Quedan fuera del alcance las pantallas de parición y vacunación, que en la app aparecen como accesos pero avisan que no forman parte de esta entrega.
 
 ---
 
-## 3. Pantalla de inicio
+## 3. Acceso: inicio de sesión y registro
+
+<!-- Si agregan capturas, descomentar:
+![Inicio de sesión](login.png)
+![Registro](registro.png)
+-->
+
+### Qué muestra
+
+Dos pantallas con el mismo diseño. **Inicio de sesión:** el título de la aplicación, dos campos (correo electrónico y contraseña), un botón *Ingresar* y, abajo, un enlace para quien todavía no tiene cuenta. **Registro:** cuatro campos (nombre, nombre del establecimiento, correo electrónico y contraseña de al menos seis caracteres), un botón *Registrarme* y un enlace para volver al inicio de sesión.
+
+### Flujo de uso
+
+La aplicación abre en el inicio de sesión. Si el productor ya había ingresado antes, Firebase conserva su sesión y la pantalla de login ni siquiera se muestra: la app pasa directo al inicio. Es una decisión pensada para el usuario al que apunta la aplicación, que no debería tener que escribir su contraseña cada vez que abre el programa parado en el corral.
+
+Si no hay sesión, el productor escribe su correo y su contraseña y toca *Ingresar*. Mientras Firebase responde, el botón se deshabilita para evitar pedidos duplicados. Si los datos son correctos, un aviso lo confirma y se abre el inicio; si no, otro aviso muestra el motivo del error. Si deja un campo vacío, la app no consulta a Firebase y avisa que falta completar.
+
+Quien no tiene cuenta toca el enlace de abajo y llega al registro. Completa los cuatro campos y toca *Registrarme*. La app valida que no haya campos vacíos y que la contraseña tenga al menos seis caracteres (el mínimo que exige Firebase). Después crea la cuenta y, una vez creada, guarda el perfil (nombre, establecimiento y correo) en Firestore. Recién cuando el perfil quedó guardado muestra el aviso de éxito y abre el inicio. Si la cuenta se creó pero el perfil no se pudo guardar, un aviso lo explica.
+
+Al abrir el inicio se borra el historial de pantallas, de manera que el botón *Atrás* no devuelve al login; para salir de la cuenta está el botón *Cerrar sesión* del inicio.
+
+### Decisiones de diseño
+
+Cada pantalla tiene una sola acción principal y un enlace secundario, sin menús ni opciones extra. Los errores se informan con avisos (Toast) escritos en lenguaje común, y los botones se deshabilitan mientras se espera la respuesta de la nube para que el usuario no tenga la duda de si tocó o no.
+
+---
+
+## 4. Pantalla de inicio
 
 ![Pantalla de inicio](home.png)
 
@@ -38,11 +69,13 @@ Quedan fuera del alcance las pantallas de parición y vacunación, que en la app
 
 ### Qué muestra
 
-Una barra superior con el saludo al usuario, el nombre del establecimiento y el estado de conexión. Debajo, cuatro accesos grandes a las secciones del sistema, cada uno con su color e ícono. Al pie, una tira con tres indicadores: total de cabezas, pariciones del año y cantidad de vientres marcados para descarte.
+Una barra superior con el saludo al usuario (por ejemplo "Hola, Juan"), el nombre de su establecimiento y el estado de conexión; el nombre y el establecimiento salen del perfil que el usuario guardó al registrarse. Debajo, cuatro accesos grandes a las secciones del sistema, cada uno con su color e ícono. Al pie, una tira con tres indicadores (total de cabezas, porcentaje de parición y cantidad de vientres marcados para descarte) y un botón para cerrar sesión.
 
 ### Flujo de uso
 
 El productor abre la app y lo primero que ve es qué puede hacer. No hay menú lateral ni pestañas: las cuatro acciones posibles ocupan la pantalla completa. Toca una y entra directo a esa sección. Cuando vuelve, los tres indicadores del resumen se recalculan, así que si agregó un animal o marcó una vaca para descarte el cambio se refleja enseguida sin tener que reiniciar la app.
+
+Al abrirse, la pantalla descarga de la nube el perfil y el rodeo del usuario; cuando el rodeo llega, los indicadores se actualizan. Si no hay una sesión iniciada, la pantalla no se muestra y la app vuelve al inicio de sesión. El botón *Cerrar sesión* cierra la cuenta, lo avisa con un mensaje y lleva de nuevo al login.
 
 ### Decisiones de diseño
 
@@ -52,7 +85,7 @@ El color distingue las secciones antes que el texto. El verde de la parición, e
 
 ---
 
-## 4. Pantalla de animales
+## 5. Pantalla de animales
 
 ![Pantalla de animales](animales.png)
 
@@ -66,9 +99,9 @@ El listado completo del rodeo. Arriba, un campo de búsqueda y una fila de filtr
 
 El productor entra y ve todos los animales. Si busca uno en particular escribe la caravana o el nombre y la lista se filtra mientras escribe, sin necesidad de apretar ningún botón de buscar. Si quiere ver solo un grupo, toca uno de los cuatro filtros y la lista se reduce a esa categoría. El contador de arriba le dice cuántos animales está viendo en ese momento.
 
-Al tocar una tarjeta se abre la ficha del animal (sección 6), que muestra todos sus datos. Al volver, la lista sigue con la búsqueda y el filtro que tenía.
+Al tocar una tarjeta se abre la ficha del animal (sección 7), que muestra todos sus datos. Al volver, la lista sigue con la búsqueda y el filtro que tenía.
 
-Cuando toca el botón de agregar, la app crea un animal nuevo con datos verosímiles y lo suma al rodeo. La lista se rehace incluyendo la nueva tarjeta, el contador sube, y un aviso confirma qué animal se agregó. Si había un filtro puesto que escondería al recién nacido, el filtro se limpia solo para que el usuario vea el resultado de lo que acaba de hacer.
+Cuando toca el botón de agregar, la app crea un animal nuevo con datos verosímiles y lo suma al rodeo y lo guarda en Firestore. La lista se rehace incluyendo la nueva tarjeta, el contador sube, y un aviso confirma qué animal se agregó (y otro avisa si no se pudo guardar en la nube). Si había un filtro puesto que escondería al recién nacido, el filtro se limpia solo para que el usuario vea el resultado de lo que acaba de hacer.
 
 ### Cómo se construye la lista
 
@@ -90,7 +123,7 @@ La búsqueda filtra con cada tecla en lugar de esperar a un botón. Para un usua
 
 ---
 
-## 5. Pantalla de productividad de vientres
+## 6. Pantalla de productividad de vientres
 
 ![Pantalla de productividad](productividad.png)
 
@@ -118,13 +151,13 @@ La app diferencia entre una vaca que dejó de parir y una vaquillona que todaví
 
 ### Comportamiento dinámico
 
-Al igual que el listado de animales, las dos secciones se construyen desde Java. El método `dibujarPantalla()` recalcula los indicadores, limpia los dos contenedores y vuelve a repartir los vientres según estén marcados o no. Marcar una vaca cambia el estado del objeto en memoria y dispara ese redibujado completo, lo que hace que la tarjeta cambie de sección y los números de arriba se actualicen en el mismo gesto.
+Al igual que el listado de animales, las dos secciones se construyen desde Java. El método `dibujarPantalla()` recalcula los indicadores, limpia los dos contenedores y vuelve a repartir los vientres según estén marcados o no. Marcar una vaca cambia el estado del objeto en memoria, actualiza el campo `marcadaDescarte` de su documento en Firestore y dispara ese redibujado completo, lo que hace que la tarjeta cambie de sección y los números de arriba se actualicen en el mismo gesto.
 
 Cuando no hay ninguna candidata a descarte, la sección no queda vacía: se genera desde Java un TextView con un mensaje que lo explica. Una pantalla vacía sin explicación deja al usuario sin saber si la app funcionó o no.
 
 ---
 
-## 6. Pantalla de ficha del animal
+## 7. Pantalla de ficha del animal
 
 ### Qué muestra
 
@@ -154,78 +187,143 @@ El armado del Intent está **encapsulado en un método estático de la propia fi
 
 ---
 
-## 7. Requisitos técnicos y dónde están resueltos
+## 8. Firebase: autenticación y base de datos
 
-**ConstraintLayout** — Es el layout raíz de la ficha del animal y de las pantallas principales. En `activity_animales.xml` es donde más trabaja: encadena la barra superior, el buscador, los filtros, el contador, la lista y el botón de alta. La lista recibe altura `0dp` restringida entre el contador y el botón, de modo que ocupa todo el espacio libre y el botón queda siempre visible al pie sin importar cuántos animales haya.
+### Autenticación
 
-**LinearLayout vertical y horizontal** — Los verticales organizan el contenido en columna dentro de los ScrollViews y arman las tarjetas. Los horizontales se usan para la barra superior, los botones del inicio (ícono más texto), la fila de filtros y las tiras de indicadores, donde el reparto por `layout_weight` divide el ancho en partes iguales.
+La aplicación usa **Firebase Authentication** con correo y contraseña:
 
-**Button** — El botón de agregar animal en el listado y el botón de marcar descarte en cada tarjeta de productividad.
+- `RegistroActivity` crea la cuenta con `createUserWithEmailAndPassword`.
+- `LoginActivity` valida las credenciales con `signInWithEmailAndPassword`. Al abrirse consulta `getCurrentUser()`: si ya hay sesión, salta directo al inicio.
+- `HomeActivity` comprueba que haya un usuario autenticado; si no lo hay, devuelve al login. El botón *Cerrar sesión* llama a `signOut()`.
+
+### Base de datos (Cloud Firestore)
+
+Todo lo que pertenece a un usuario cuelga de su identificador (`uid`):
+
+```
+usuarios/{uid}
+    nombre, campo, email
+
+usuarios/{uid}/animales/{caravana}
+    caravana, nombre, categoria, raza, edadAnios, mesesSinParir,
+    criasTotales, ultimoParto, prenada, marcadaDescarte, fotoUrl, orden
+```
+
+| Acción del usuario | Operación en Firestore |
+|---|---|
+| Registrarse | Se crea el documento `usuarios/{uid}` con el perfil. |
+| Abrir el inicio | Se lee el documento `usuarios/{uid}` (saludo y establecimiento). |
+| Abrir el inicio | Se lee la colección `animales` ordenada por el campo `orden`. Si está vacía (primer ingreso), se escribe el rodeo inicial en un único lote (*batch*). |
+| Agregar un animal | Se crea un documento nuevo en `animales`, con la caravana como identificador. |
+| Marcar o desmarcar descarte | Se actualiza el campo `marcadaDescarte` del documento del animal. |
+
+El campo `orden` guarda la posición en que se cargó cada animal, para que el listado se muestre siempre en el mismo orden.
+
+### Reglas de seguridad
+
+Cada usuario puede leer y escribir únicamente lo que cuelga de su propio `uid`; sin sesión iniciada no se puede acceder a nada. Las reglas están publicadas en la consola de Firebase y se guarda una copia en `firestore.rules`.
+
+### Si falla la conexión
+
+El rodeo vive en memoria mientras la aplicación está abierta, y la nube es su copia permanente. Si una operación contra Firestore falla (por ejemplo, sin señal), la aplicación sigue funcionando con los datos que tiene en memoria y avisa al usuario con un mensaje. Es el comportamiento que corresponde a un usuario que trabaja en el campo sin buena señal.
+
+---
+
+## 9. Requisitos técnicos y dónde están resueltos
+
+**ConstraintLayout** — Es el layout raíz de las pantallas de inicio de sesión, registro, inicio y ficha del animal, donde permite ubicar los bloques (encabezado, formulario, tarjetas y botones) respecto de los bordes de la pantalla y entre sí.
+
+**LinearLayout vertical y horizontal** — Los verticales organizan el contenido en columna dentro de los ScrollViews y arman las tarjetas. Las pantallas de animales y de productividad usan un LinearLayout vertical como raíz. Los horizontales se usan para la barra superior, los botones del inicio (ícono más texto), la fila de filtros y las tiras de indicadores, donde el reparto por `layout_weight` divide el ancho en partes iguales.
+
+**Button** — Ingresar (login), Registrarme (registro), Cerrar sesión (inicio), el botón de agregar animal en el listado, el de marcar descarte en cada tarjeta de productividad y el de volver al listado en la ficha.
 
 **TextView** — Presentes en todas las pantallas. Los que muestran datos que cambian (contador de animales, indicadores, textos de las tarjetas) se completan desde Java; los fijos toman su contenido de `strings.xml`.
 
-**Evento aplicado** — Hay varios. Los cuatro accesos del inicio abren su sección con `setOnClickListener`. El campo de búsqueda usa un `TextWatcher` que refiltra la lista con cada tecla. Los filtros cambian el criterio activo y redibujan. El botón de alta agrega un animal. El botón de descarte cambia el estado de la vaca y reordena la pantalla.
+**Evento aplicado** — Hay varios. Los cuatro accesos del inicio abren su sección con `setOnClickListener`. El campo de búsqueda usa un `TextWatcher` que refiltra la lista con cada tecla. Los filtros cambian el criterio activo y redibujan. El botón de alta agrega un animal. El botón de descarte cambia el estado de la vaca y reordena la pantalla. Los botones de Ingresar, Registrarme y Cerrar sesión disparan las operaciones de Firebase.
 
-**Paso de datos entre pantallas** — Al tocar una tarjeta del listado se construye un `Intent` con los datos del animal como extras y se lanza la ficha de detalle, que los lee y los muestra sin volver a buscarlos. Está explicado en la sección 6.
+**Paso de datos entre pantallas** — Al tocar una tarjeta del listado se construye un `Intent` con los datos del animal como extras y se lanza la ficha de detalle, que los lee y los muestra sin volver a buscarlos. Está explicado en la sección 7.
 
-**Imágenes desde URL** — Las fotos de los animales se descargan de internet con Glide, tanto en las tarjetas del listado como en la ficha. Está explicado en las secciones 4 y 6.
+**Imágenes desde URL** — Las fotos de los animales se descargan de internet con Glide, tanto en las tarjetas del listado como en la ficha. Está explicado en las secciones 5 y 7.
+
+**Firebase Authentication** — Inicio de sesión, registro y cierre de sesión con correo y contraseña. Está explicado en las secciones 3 y 8.
+
+**Cloud Firestore** — Se lee un documento (el perfil del usuario) y una colección de documentos (sus animales); se escriben documentos nuevos (perfil y animales) y se actualiza un campo (el descarte). Está explicado en la sección 8.
+
+**Notificaciones al usuario (Toast)** — Cada operación avisa su resultado: ingreso correcto o con error, cuenta creada, cierre de sesión, animal agregado, vaca marcada o desmarcada para descarte y errores al guardar o sincronizar con la nube.
 
 **Elemento agregado dinámicamente** — Todas las tarjetas de las dos listas se inflan desde Java y se agregan a sus contenedores, que en el XML están vacíos. Además, el mensaje de sección vacía en productividad se construye enteramente en código, instanciando un `TextView` y configurándolo con sus `LayoutParams`, sin ningún XML de por medio.
 
-**Variables de String, Dimensiones y Colores** — Los tres archivos están en `res/values/`. No hay textos escritos directamente en los layouts salvo los valores de ejemplo que solo se ven en la vista previa del editor. Las dimensiones centralizan la escala de espaciado, los tamaños de tipografía y las alturas de los elementos táctiles. Los colores definen la paleta de marca, los acentos por sección y los estados.
+**Variables de String, Dimensiones y Colores** — Los tres tipos están en `res/values/` (`strings.xml`, `strings_extra.xml` y `strings_final.xml` para los textos; `dimens.xml` y `colors.xml`). Los textos de las pantallas y todos los mensajes al usuario (Toast) se leen de recursos de texto; la excepción son unas pocas frases que arma el modelo `Animal` combinando datos del animal (por ejemplo "6 años · Hereford"). Los valores de ejemplo de los layouts usan `tools:text` y solo se ven en la vista previa del editor. Las dimensiones centralizan la escala de espaciado, los tamaños de tipografía y las alturas de los elementos táctiles. Los colores definen la paleta de marca, los acentos por sección y los estados.
 
-**Comportamiento dinámico** — Las dos listas se rehacen en runtime ante cualquier interacción, y los indicadores se recalculan a partir del estado real de los datos en lugar de estar fijos en el XML. El estado vive en un repositorio compartido, así que un cambio hecho en una pantalla se ve reflejado al volver a la otra.
+**Comportamiento dinámico** — Las dos listas se rehacen en runtime ante cualquier interacción, y los indicadores se recalculan a partir del estado real de los datos en lugar de estar fijos en el XML. El estado vive en un repositorio compartido, así que un cambio hecho en una pantalla se ve reflejado al volver a la otra. Además, ese estado se guarda en Firestore, de modo que se conserva al cerrar la aplicación.
 
 ---
 
-## 8. Sobre los datos
+## 10. Sobre los datos
 
-La aplicación no usa base de datos. El rodeo vive en memoria en la clase `RodeoMock`, implementada como singleton para que las tres pantallas compartan el mismo estado mientras la app está abierta. Los datos se pierden al cerrarla, que es lo esperado para una maqueta.
+El rodeo vive en memoria en la clase `RodeoMock`, implementada como singleton para que todas las pantallas compartan el mismo estado mientras la app está abierta, y se sincroniza con Firestore: cada animal es un documento de la colección `usuarios/{uid}/animales`. La primera vez que un usuario ingresa, la colección está vacía y la app sube el rodeo inicial; de ahí en adelante, cada vez que se abre el inicio se descarga el rodeo guardado, con los animales que el usuario agregó y las vacas que marcó para descarte.
 
-El contenido es realista: caravanas con el formato que se usa en el campo, nombres que los productores efectivamente les ponen a las vacas, razas presentes en la zona (Aberdeen Angus, Hereford, Braford, Brangus) y un reparto de categorías que imita un rodeo de cría verdadero, con mayoría de vientres, un solo toro de servicio, terneros del año y algunos novillitos en engorde.
+El contenido de ese rodeo inicial es realista: caravanas con el formato que se usa en el campo, nombres que los productores efectivamente les ponen a las vacas, razas presentes en la zona (Aberdeen Angus, Hereford, Braford, Brangus) y un reparto de categorías que imita un rodeo de cría verdadero, con mayoría de vientres, un toro de servicio, terneros del año y algunos novillitos en engorde.
 
 Entre los vientres hay tres casos con más de dieciocho meses sin parir, puestos a propósito para que la pantalla de productividad tenga algo que mostrar apenas se abre.
 
-Cada animal del modelo guarda además la URL de su foto. Como las imágenes vienen de internet, el manifest declara el permiso `INTERNET` y el `build.gradle` incluye la dependencia de Glide (versión 4.16.0).
+Cada animal guarda además la URL de su foto. Como las imágenes vienen de internet y los datos de la nube, el manifest declara los permisos `INTERNET` y `ACCESS_NETWORK_STATE`, y el `build.gradle` incluye las dependencias de Glide (4.16.0) y de Firebase (Authentication y Firestore).
 
 ---
 
-## 9. Estructura del proyecto
+## 11. Estructura del proyecto
 
 ```
-app/src/main/
-├── java/com/davinci/ganaderia/
-│   ├── HomeActivity.java             Inicio: navegación y resumen
-│   ├── AnimalesActivity.java         Listado: filtros, búsqueda, alta
-│   ├── ProductividadActivity.java    Productividad: indicadores y descarte
-│   ├── AnimalDetalleActivity.java    Ficha: recibe los datos por Intent extras
-│   ├── model/Animal.java             Entidad con las reglas del dominio
-│   └── data/RodeoMock.java           Datos en memoria, singleton
-├── res/
-│   ├── layout/
-│   │   ├── activity_home.xml
-│   │   ├── activity_animales.xml
-│   │   ├── activity_productividad.xml
-│   │   ├── activity_animal_detalle.xml
-│   │   ├── item_animal.xml           Tarjeta del listado, se infla
-│   │   └── item_vientre.xml          Tarjeta de productividad, se infla
-│   ├── values/
-│   │   ├── strings.xml
-│   │   ├── colors.xml
-│   │   ├── dimens.xml
-│   │   └── themes.xml
-│   └── drawable/                     Íconos vectoriales y fondos
-└── AndroidManifest.xml
+app/
+├── google-services.json                  Configuración del proyecto de Firebase
+└── src/main/
+    ├── java/com/davinci/ganaderia/
+    │   ├── LoginActivity.java            Inicio de sesión (Firebase Authentication)
+    │   ├── RegistroActivity.java         Alta de cuenta y perfil en Firestore
+    │   ├── HomeActivity.java             Inicio: perfil, resumen, navegación y cierre de sesión
+    │   ├── AnimalesActivity.java         Listado: filtros, búsqueda, alta
+    │   ├── ProductividadActivity.java    Productividad: indicadores y descarte
+    │   ├── AnimalDetalleActivity.java    Ficha: recibe los datos por Intent extras
+    │   ├── model/Animal.java             Entidad con las reglas del dominio
+    │   └── data/RodeoMock.java           Rodeo en memoria sincronizado con Firestore
+    ├── res/
+    │   ├── layout/
+    │   │   ├── activity_login.xml
+    │   │   ├── activity_registro.xml
+    │   │   ├── activity_home.xml
+    │   │   ├── activity_animales.xml
+    │   │   ├── activity_productividad.xml
+    │   │   ├── activity_animal_detalle.xml
+    │   │   ├── item_animal.xml           Tarjeta del listado, se infla
+    │   │   └── item_vientre.xml          Tarjeta de productividad, se infla
+    │   ├── values/
+    │   │   ├── strings.xml, strings_extra.xml, strings_final.xml
+    │   │   ├── colors.xml
+    │   │   ├── dimens.xml
+    │   │   └── themes.xml
+    │   └── drawable/                     Íconos vectoriales y fondos
+    └── AndroidManifest.xml
+firestore.rules                           Reglas de seguridad de Firestore
 ```
 
-## 10. Cambios respecto del Parcial 1
+## 12. Cambios respecto de las entregas anteriores
+
+**Parcial 2**
 
 - **Ficha del animal:** pantalla nueva con el detalle de cada animal.
 - **Intent con extras:** al tocar una tarjeta, los datos del animal viajan a la ficha como extras de un `Intent`. Antes, tocar una tarjeta solo mostraba un aviso.
 - **Fotos desde URL:** las tarjetas del listado y la ficha muestran la foto real de cada animal, descargada con Glide, con el ícono como alternativa si no hay conexión.
-- **Modelo de datos:** `Animal` incorporó la URL de la foto.
 
-## 11. Convención de commits
+**Final**
+
+- **Cuenta de usuario:** inicio de sesión y registro con Firebase Authentication, sesión que se conserva entre aperturas y cierre de sesión desde el inicio.
+- **Perfil en Firestore:** al registrarse se guarda el perfil y el inicio lo lee para armar el saludo y mostrar el establecimiento.
+- **Rodeo en Firestore:** los animales pasan de existir solo en memoria a guardarse en una colección por usuario. Agregar un animal y marcar una vaca para descarte ahora quedan guardados.
+- **Textos organizados:** los mensajes al usuario que estaban escritos en el código pasaron a recursos de texto.
+- **Corrección en el inicio:** el indicador de parición ahora se calcula con el rodeo; antes mostraba un valor fijo del layout.
+
+## 13. Convención de commits
 
 El repositorio usa Conventional Commits:
 
