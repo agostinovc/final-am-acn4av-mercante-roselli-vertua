@@ -28,6 +28,7 @@ public class HomeActivity extends AppCompatActivity {
     private TextView txtSaludo;
     private TextView txtCampo;
     private TextView txtTotalCabezas;
+    private TextView txtPariciones;
     private TextView txtDescarte;
 
     @Override
@@ -49,10 +50,12 @@ public class HomeActivity extends AppCompatActivity {
         txtSaludo = findViewById(R.id.txtSaludo);
         txtCampo = findViewById(R.id.txtCampo);
         txtTotalCabezas = findViewById(R.id.txtTotalCabezas);
+        txtPariciones = findViewById(R.id.txtPariciones);
         txtDescarte = findViewById(R.id.txtDescarte);
 
         configurarNavegacion();
         cargarPerfilUsuario(usuarioActual.getUid());
+        sincronizarRodeo();
     }
 
     @Override
@@ -85,7 +88,7 @@ public class HomeActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(@NonNull Exception e) {
                         Toast.makeText(HomeActivity.this,
-                                "No se pudo cargar el perfil desde la nube",
+                                R.string.home_error_perfil,
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -116,7 +119,7 @@ public class HomeActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Toast.makeText(HomeActivity.this,
-                        "Esta sección no entra en el alcance actual",
+                        R.string.home_no_disponible,
                         Toast.LENGTH_SHORT).show();
             }
         };
@@ -127,14 +130,30 @@ public class HomeActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 auth.signOut();
-                Toast.makeText(HomeActivity.this, "Sesión cerrada", Toast.LENGTH_SHORT).show();
+                Toast.makeText(HomeActivity.this, R.string.home_sesion_cerrada, Toast.LENGTH_SHORT).show();
                 volverAlLogin();
+            }
+        });
+    }
+
+    private void sincronizarRodeo() {
+        rodeo.sincronizar(new RodeoMock.ResultadoListener() {
+            @Override
+            public void onResultado(boolean ok) {
+                if (ok) {
+                    actualizarResumen();
+                } else {
+                    Toast.makeText(HomeActivity.this,
+                            R.string.home_error_sync,
+                            Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
 
     private void actualizarResumen() {
         txtTotalCabezas.setText(String.valueOf(rodeo.getTotalCabezas()));
+        txtPariciones.setText(getString(R.string.formato_porcentaje, rodeo.getPorcentajeParicion()));
         txtDescarte.setText(String.valueOf(rodeo.getCandidatasDescarte().size()));
     }
 

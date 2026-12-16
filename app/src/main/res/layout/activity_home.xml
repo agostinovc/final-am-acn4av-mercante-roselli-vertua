@@ -236,7 +236,7 @@
                         android:id="@+id/txtTotalCabezas"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="52"
+                        tools:text="52"
                         android:textColor="@color/verde_oscuro"
                         android:textSize="@dimen/texto_kpi"
                         android:textStyle="bold"
@@ -263,7 +263,7 @@
                         android:id="@+id/txtPariciones"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="18"
+                        tools:text="18"
                         android:textColor="@color/violeta_productividad"
                         android:textSize="@dimen/texto_kpi"
                         android:textStyle="bold"
@@ -272,7 +272,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_pariciones"
+                        android:text="@string/home_paricion"
                         android:textColor="@color/violeta_productividad"
                         android:textSize="@dimen/texto_secundario" />
                 </LinearLayout>
@@ -289,7 +289,7 @@
                         android:id="@+id/txtDescarte"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3"
+                        tools:text="3"
                         android:textColor="@color/rojo_descarte"
                         android:textSize="@dimen/texto_kpi"
                         android:textStyle="bold"
