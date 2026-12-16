@@ -74,7 +74,7 @@ public class ProductividadActivity extends AppCompatActivity {
         List<Animal> candidatas = rodeo.getCandidatasDescarte();
         if (candidatas.isEmpty()) {
             llDescarte.addView(crearMensajeVacio(
-                    "Ningún vientre supera los 18 meses sin parir"));
+                    getString(R.string.productividad_sin_candidatas)));
         } else {
             for (Animal a : candidatas) {
                 View card = inflater.inflate(R.layout.item_vientre, llDescarte, false);
@@ -147,6 +147,18 @@ public class ProductividadActivity extends AppCompatActivity {
             public void onClick(View v) {
                 boolean marcadaAhora = !animal.isMarcadaDescarte();
                 animal.setMarcadaDescarte(marcadaAhora);
+
+                // El cambio tambien se guarda en Firestore
+                rodeo.actualizarDescarte(animal, new RodeoMock.ResultadoListener() {
+                    @Override
+                    public void onResultado(boolean ok) {
+                        if (!ok) {
+                            Toast.makeText(ProductividadActivity.this,
+                                    R.string.error_guardar_nube,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
 
                 int mensaje = marcadaAhora
                         ? R.string.productividad_toast_marcado

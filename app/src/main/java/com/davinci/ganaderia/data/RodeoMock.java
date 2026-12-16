@@ -1,13 +1,32 @@
 package com.davinci.ganaderia.data;
 
+import androidx.annotation.NonNull;
+
 import com.davinci.ganaderia.model.Animal;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
- * Datos de prueba en memoria con imagenes reales por raza y categoria.
+ * Rodeo del usuario, con imagenes reales por raza y categoria.
+ *
+ * La lista vive en memoria para que todas las pantallas la compartan, pero se
+ * sincroniza con Firestore: cada animal es un documento de la coleccion
+ * usuarios/{uid}/animales. La primera vez que un usuario entra (coleccion
+ * vacia) se sube el rodeo inicial; las siguientes veces se lee de la nube.
  */
 public class RodeoMock {
 
@@ -99,6 +118,133 @@ public class RodeoMock {
                 2, URL_NOVILLITO));
     }
 
+    // ------------------------------------------------------------------
+    // Sincronizacion con Firestore
+    // ------------------------------------------------------------------
+
+    /** Aviso del resultado de una operacion contra la nube. */
+    public interface ResultadoListener {
+        void onResultado(boolean ok);
+    }
+
+    private CollectionReference coleccionAnimales() {
+        FirebaseUser usuario = FirebaseAuth.getInstance().getCurrentUser();
+        if (usuario == null) {
+            return null;
+        }
+        return FirebaseFirestore.getInstance()
+                .collection("usuarios")
+                .document(usuario.getUid())
+                .collection("animales");
+    }
+
+    private void avisar(ResultadoListener listener, boolean ok) {
+        if (listener != null) {
+            listener.onResultado(ok);
+        }
+    }
+
+    /** Un documento por animal; "orden" conserva el orden en que se cargaron. */
+    private Map<String, Object> datosParaGuardar(Animal animal, int orden) {
+        Map<String, Object> datos = animal.toMap();
+        datos.put("orden", orden);
+        return datos;
+    }
+
+    /**
+     * Trae la coleccion de animales del usuario. Si esta vacia (primer ingreso)
+     * sube el rodeo inicial para que quede guardado en la nube.
+     */
+    public void sincronizar(final ResultadoListener listener) {
+        final CollectionReference coleccion = coleccionAnimales();
+        if (coleccion == null) {
+            avisar(listener, false);
+            return;
+        }
+
+        coleccion.orderBy("orden").get()
+                .addOnSuccessListener(new OnSuccessListener<QuerySnapshot>() {
+                    @Override
+                    public void onSuccess(QuerySnapshot resultado) {
+                        if (resultado.isEmpty()) {
+                            subirRodeoInicial(coleccion, listener);
+                        } else {
+                            cargarDesde(resultado);
+                            avisar(listener, true);
+                        }
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        avisar(listener, false);
+                    }
+                });
+    }
+
+    private void cargarDesde(QuerySnapshot resultado) {
+        animales.clear();
+        for (DocumentSnapshot doc : resultado.getDocuments()) {
+            Map<String, Object> datos = doc.getData();
+            if (datos != null && datos.get("caravana") != null) {
+                animales.add(Animal.desdeMapa(datos));
+            }
+        }
+    }
+
+    private void subirRodeoInicial(CollectionReference coleccion,
+                                   final ResultadoListener listener) {
+        animales.clear();
+        cargarRodeoInicial();
+
+        WriteBatch lote = FirebaseFirestore.getInstance().batch();
+        for (int i = 0; i < animales.size(); i++) {
+            Animal animal = animales.get(i);
+            lote.set(coleccion.document(animal.getCaravana()), datosParaGuardar(animal, i));
+        }
+        lote.commit().addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                avisar(listener, task.isSuccessful());
+            }
+        });
+    }
+
+    /** Guarda en Firestore un animal recien agregado al rodeo. */
+    public void guardarAnimal(Animal animal, final ResultadoListener listener) {
+        CollectionReference coleccion = coleccionAnimales();
+        if (coleccion == null) {
+            avisar(listener, false);
+            return;
+        }
+        int orden = animales.indexOf(animal);
+        coleccion.document(animal.getCaravana())
+                .set(datosParaGuardar(animal, orden))
+                .addOnCompleteListener(new OnCompleteListener<Void>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Void> task) {
+                        avisar(listener, task.isSuccessful());
+                    }
+                });
+    }
+
+    /** Actualiza en Firestore si el animal esta marcado para descarte. */
+    public void actualizarDescarte(Animal animal, final ResultadoListener listener) {
+        CollectionReference coleccion = coleccionAnimales();
+        if (coleccion == null) {
+            avisar(listener, false);
+            return;
+        }
+        coleccion.document(animal.getCaravana())
+                .update("marcadaDescarte", animal.isMarcadaDescarte())
+                .addOnCompleteListener(new OnCompleteListener<Void>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Void> task) {
+                        avisar(listener, task.isSuccessful());
+                    }
+                });
+    }
+
     public List<Animal> getTodos() {
         return animales;
     }
@@ -171,6 +317,17 @@ public class RodeoMock {
     /**
      * Da de alta un animal nuevo con datos verosimiles y foto real.
      */
+    public boolean existeCaravana(String caravana) {
+        for (Animal a : animales) {
+            if (a.getCaravana().equalsIgnoreCase(caravana)) return true;
+        }
+        return false;
+    }
+
+    public void agregarAnimal(Animal animal) {
+        animales.add(animal);
+    }
+
     public Animal agregarAnimalNuevo() {
         int numero = 240 + animales.size();
         String caravana = String.format("%04d", numero);

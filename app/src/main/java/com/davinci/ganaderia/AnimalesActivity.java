@@ -2,11 +2,14 @@ package com.davinci.ganaderia;
 
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ImageView;
@@ -14,6 +17,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.LazyHeaders;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -132,25 +136,101 @@ public class AnimalesActivity extends AppCompatActivity {
     }
 
     private void configurarBotonAgregar() {
-        View btnAgregar = findViewById(R.id.btnAgregarAnimal);
-        btnAgregar.setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btnAgregarAnimal).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Animal nuevo = rodeo.agregarAnimalNuevo();
+                mostrarDialogoAgregar();
+            }
+        });
+    }
 
-                // Si hay un filtro puesto que esconderia al animal recien
-                // creado, se limpia para que el usuario vea el resultado.
-                if (!filtroActivo.equals("todos") && !filtroActivo.equals("terneros")) {
-                    filtroActivo = "todos";
-                    pintarChips();
+    private void mostrarDialogoAgregar() {
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(pad, pad / 2, pad, 0);
+
+        final EditText etCaravana = new EditText(this);
+        etCaravana.setHint(R.string.nuevo_hint_caravana);
+        form.addView(etCaravana);
+
+        final EditText etNombre = new EditText(this);
+        etNombre.setHint(R.string.nuevo_hint_nombre);
+        form.addView(etNombre);
+
+        final Spinner spCategoria = new Spinner(this);
+        final String[] categorias = {Animal.CAT_TERNERO, Animal.CAT_TERNERA,
+                Animal.CAT_VAQUILLONA, Animal.CAT_NOVILLITO, Animal.CAT_VACA, Animal.CAT_TORO};
+        spCategoria.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, categorias));
+        form.addView(spCategoria);
+
+        final Spinner spRaza = new Spinner(this);
+        final String[] razas = {"Aberdeen Angus", "Hereford", "Braford", "Brangus"};
+        spRaza.setAdapter(new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, razas));
+        form.addView(spRaza);
+
+        final EditText etEdad = new EditText(this);
+        etEdad.setHint(R.string.nuevo_hint_edad);
+        etEdad.setInputType(InputType.TYPE_CLASS_NUMBER);
+        form.addView(etEdad);
+
+        final AlertDialog dialogo = new AlertDialog.Builder(this)
+                .setTitle(R.string.nuevo_titulo)
+                .setView(form)
+                .setPositiveButton(R.string.nuevo_guardar, null)
+                .setNegativeButton(R.string.nuevo_cancelar, null)
+                .create();
+        dialogo.show();
+
+        // Se sobreescribe el click para que no se cierre si hay errores
+        dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String caravana = etCaravana.getText().toString().trim();
+                String edadTxt = etEdad.getText().toString().trim();
+                if (caravana.isEmpty() || edadTxt.isEmpty()) {
+                    Toast.makeText(AnimalesActivity.this, R.string.nuevo_error_campos,
+                            Toast.LENGTH_SHORT).show();
+                    return;
                 }
+                if (rodeo.existeCaravana(caravana)) {
+                    Toast.makeText(AnimalesActivity.this, R.string.nuevo_error_repetida,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String nombre = etNombre.getText().toString().trim();
+                if (nombre.isEmpty()) nombre = null;
+                String categoria = (String) spCategoria.getSelectedItem();
+                String raza = (String) spRaza.getSelectedItem();
+                int edad = Integer.parseInt(edadTxt);
+
+                boolean vientre = Animal.CAT_VACA.equals(categoria)
+                        || Animal.CAT_VAQUILLONA.equals(categoria);
+                Animal nuevo = new Animal(caravana, nombre, categoria, raza, edad,
+                        vientre ? 0 : -1, 0, vientre ? "sin registro" : null,
+                        false, false, null);
+
+                rodeo.agregarAnimal(nuevo);
+                rodeo.guardarAnimal(nuevo, new RodeoMock.ResultadoListener() {
+                    @Override
+                    public void onResultado(boolean ok) {
+                        if (!ok) {
+                            Toast.makeText(AnimalesActivity.this,
+                                    R.string.error_guardar_nube, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+
+                filtroActivo = "todos";
+                pintarChips();
                 etBuscar.setText("");
-
                 dibujarLista();
-
                 Toast.makeText(AnimalesActivity.this,
                         getString(R.string.animales_toast_agregado, nuevo.getTitulo()),
                         Toast.LENGTH_SHORT).show();
+                dialogo.dismiss();
             }
         });
     }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos que antes estaban escritos directamente en el codigo Java -->
+<resources>
+    <!-- Inicio -->
+    <string name="home_paricion">Parición</string>
+    <string name="home_error_perfil">No se pudo cargar el perfil desde la nube</string>
+    <string name="home_no_disponible">Esta sección no entra en el alcance actual</string>
+    <string name="home_sesion_cerrada">Sesión cerrada</string>
+    <string name="home_error_sync">No se pudo sincronizar el rodeo con la nube</string>
+
+    <!-- Login -->
+    <string name="login_error_vacio">Completá tu correo y contraseña</string>
+    <string name="login_ok">Sesión iniciada correctamente</string>
+    <string name="login_error_credenciales">Credenciales inválidas</string>
+    <string name="login_error_formato">Error al ingresar: %1$s</string>
+
+    <!-- Registro -->
+    <string name="registro_error_vacio">Completá todos los campos</string>
+    <string name="registro_error_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="registro_error_crear">No se pudo crear la cuenta</string>
+    <string name="registro_error_formato">Error: %1$s</string>
+    <string name="registro_ok">Cuenta creada y perfil guardado</string>
+    <string name="registro_error_perfil">Cuenta creada, pero falló guardar perfil: %1$s</string>
+
+    <!-- Productividad y alta de animales -->
+    <string name="productividad_sin_candidatas">Ningún vientre supera los 18 meses sin parir</string>
+    <string name="error_guardar_nube">No se pudo guardar el cambio en la nube</string>
+    <string name="nuevo_titulo">Nuevo animal</string>
+    <string name="nuevo_hint_caravana">Caravana (ej: 0250)</string>
+    <string name="nuevo_hint_nombre">Nombre (opcional)</string>
+    <string name="nuevo_hint_edad">Edad en años</string>
+    <string name="nuevo_guardar">Guardar</string>
+    <string name="nuevo_cancelar">Cancelar</string>
+    <string name="nuevo_error_campos">Completá la caravana y la edad</string>
+    <string name="nuevo_error_repetida">Ya existe un animal con esa caravana</string>
+</resources>

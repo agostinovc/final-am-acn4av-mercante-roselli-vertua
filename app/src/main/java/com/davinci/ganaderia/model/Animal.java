@@ -1,5 +1,8 @@
 package com.davinci.ganaderia.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Representa un animal del rodeo.
  *
@@ -84,6 +87,47 @@ public class Animal {
     public boolean isMarcadaDescarte() { return marcadaDescarte; }
     public void setMarcadaDescarte(boolean marcadaDescarte) {
         this.marcadaDescarte = marcadaDescarte;
+    }
+
+    /**
+     * Datos del animal tal como se guardan en Firestore
+     * (un documento por animal dentro de usuarios/{uid}/animales).
+     */
+    public Map<String, Object> toMap() {
+        Map<String, Object> datos = new HashMap<>();
+        datos.put("caravana", caravana);
+        datos.put("nombre", nombre);
+        datos.put("categoria", categoria);
+        datos.put("raza", raza);
+        datos.put("edadAnios", edadAnios);
+        datos.put("mesesSinParir", mesesSinParir);
+        datos.put("criasTotales", criasTotales);
+        datos.put("ultimoParto", ultimoParto);
+        datos.put("prenada", prenada);
+        datos.put("marcadaDescarte", marcadaDescarte);
+        datos.put("fotoUrl", fotoUrl);
+        return datos;
+    }
+
+    /** Reconstruye un animal a partir de un documento de Firestore. */
+    public static Animal desdeMapa(Map<String, Object> datos) {
+        return new Animal(
+                (String) datos.get("caravana"),
+                (String) datos.get("nombre"),
+                (String) datos.get("categoria"),
+                (String) datos.get("raza"),
+                entero(datos.get("edadAnios"), 0),
+                entero(datos.get("mesesSinParir"), -1),
+                entero(datos.get("criasTotales"), 0),
+                (String) datos.get("ultimoParto"),
+                Boolean.TRUE.equals(datos.get("prenada")),
+                Boolean.TRUE.equals(datos.get("marcadaDescarte")),
+                (String) datos.get("fotoUrl"));
+    }
+
+    /** Firestore devuelve los numeros como Long; se pasan a int con un valor por defecto. */
+    private static int entero(Object valor, int porDefecto) {
+        return valor instanceof Number ? ((Number) valor).intValue() : porDefecto;
     }
 
     /** Titulo para mostrar: caravana y, si tiene, el nombre del animal. */
