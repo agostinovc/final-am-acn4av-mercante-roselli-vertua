@@ -73,12 +73,12 @@ public class RegistroActivity extends AppCompatActivity {
 
         if (TextUtils.isEmpty(nombre) || TextUtils.isEmpty(campo)
                 || TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Completá todos los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.registro_error_vacio, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (password.length() < 6) {
-            Toast.makeText(this, "La contraseña debe tener al menos 6 caracteres", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.registro_error_password, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -97,9 +97,9 @@ public class RegistroActivity extends AppCompatActivity {
                             btnRegistrar.setEnabled(true);
                             String error = task.getException() != null
                                     ? task.getException().getMessage()
-                                    : "No se pudo crear la cuenta";
+                                    : getString(R.string.registro_error_crear);
                             Toast.makeText(RegistroActivity.this,
-                                    "Error: " + error,
+                                    getString(R.string.registro_error_formato, error),
                                     Toast.LENGTH_LONG).show();
                         }
                     }
@@ -118,7 +118,7 @@ public class RegistroActivity extends AppCompatActivity {
                     @Override
                     public void onSuccess(Void unused) {
                         Toast.makeText(RegistroActivity.this,
-                                "Cuenta creada y perfil guardado",
+                                R.string.registro_ok,
                                 Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(RegistroActivity.this, HomeActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -131,7 +131,7 @@ public class RegistroActivity extends AppCompatActivity {
                     public void onFailure(@NonNull Exception e) {
                         btnRegistrar.setEnabled(true);
                         Toast.makeText(RegistroActivity.this,
-                                "Cuenta creada, pero falló guardar perfil: " + e.getMessage(),
+                                getString(R.string.registro_error_perfil, e.getMessage()),
                                 Toast.LENGTH_LONG).show();
                     }
                 });

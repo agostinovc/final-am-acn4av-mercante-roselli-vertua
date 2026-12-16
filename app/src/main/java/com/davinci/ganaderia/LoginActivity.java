@@ -65,7 +65,7 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
 
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Completá tu correo y contraseña", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_error_vacio, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -78,15 +78,15 @@ public class LoginActivity extends AppCompatActivity {
                         btnIngresar.setEnabled(true);
                         if (task.isSuccessful()) {
                             Toast.makeText(LoginActivity.this,
-                                    "Sesión iniciada correctamente",
+                                    R.string.login_ok,
                                     Toast.LENGTH_SHORT).show();
                             irAlHome();
                         } else {
                             String error = task.getException() != null
                                     ? task.getException().getMessage()
-                                    : "Credenciales inválidas";
+                                    : getString(R.string.login_error_credenciales);
                             Toast.makeText(LoginActivity.this,
-                                    "Error al ingresar: " + error,
+                                    getString(R.string.login_error_formato, error),
                                     Toast.LENGTH_LONG).show();
                         }
                     }
